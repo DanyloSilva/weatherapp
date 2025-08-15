@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "653508438799",
+    "project_id": "weatherapp-5324c",
+    "storage_bucket": "weatherapp-5324c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:653508438799:android:cbbfdc1565466d2e9a6c7a",
+        "android_client_info": {
+          "package_name": "com.example.weatherapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyALMNY9euetHw8GYfTy8mVdhFwa0nIJusM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:653508438799:android:ea57d1b24823d4d19a6c7a",
+        "android_client_info": {
+          "package_name": "com.weatherapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyALMNY9euetHw8GYfTy8mVdhFwa0nIJusM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:653508438799:android:73053d56a063f2679a6c7a",
+        "android_client_info": {
+          "package_name": "org.albert.weatherapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyALMNY9euetHw8GYfTy8mVdhFwa0nIJusM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

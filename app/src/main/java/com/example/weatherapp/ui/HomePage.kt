@@ -15,12 +15,15 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBox
-import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue // Import adicionado
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember // Import adicionado
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,8 +43,11 @@ import java.text.DecimalFormat
 fun HomePage(viewModel: MainViewModel) {
     Column {
         if (viewModel.city == null) {
-            Column( modifier = Modifier.fillMaxSize()
-                .background(Color.Blue).wrapContentSize(Alignment.Center)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Blue)
+                    .wrapContentSize(Alignment.Center)
             ) {
                 Text(
                     text = "Selecione uma cidade!",
@@ -51,37 +57,96 @@ fun HomePage(viewModel: MainViewModel) {
                 )
             }
         } else {
-            Row {
-                // Substitui o Icon
+            // Linha principal para imagem, detalhes da cidade e ícone de monitoramento
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 4.dp), // Adicionado padding
+                verticalAlignment = Alignment.CenterVertically // Alinha itens verticalmente
+            ) {
                 AsyncImage(
                     model = viewModel.city?.weather?.imgUrl,
                     modifier = Modifier.size(100.dp),
                     error = painterResource(id = R.drawable.loading),
-                    contentDescription = "Imagem"
+                    contentDescription = "Imagem do tempo"
                 )
-                Column {
-                    Spacer(modifier = Modifier.size(12.dp))
-                    Text( text = viewModel.city?.name ?: "Selecione uma cidade...",
-                        fontSize = 28.sp )
-                    Spacer(modifier = Modifier.size(12.dp))
-                    Text( text = viewModel.city?.weather?.desc ?: "...",
-                        fontSize = 22.sp )
-                    Spacer(modifier = Modifier.size(12.dp))
-                    Text( text = "Temp: " + viewModel.city?.weather?.temp + "℃",
-                        fontSize = 22.sp )
+
+                // Coluna para nome da cidade e detalhes do tempo
+                Column(
+                    modifier = Modifier
+                        .weight(1f) // Faz a coluna ocupar o espaço restante
+                        .padding(start = 8.dp) // Espaçamento à esquerda da imagem
+                ) {
+                    // Linha para o nome da cidade e o ícone de monitoramento
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = viewModel.city?.name ?: "Selecione uma cidade...",
+                            fontSize = 28.sp,
+                            modifier = Modifier.weight(1f) // Nome da cidade ocupa espaço disponível
+                        )
+
+                        // Ícone de Monitoramento
+                        val currentCity = viewModel.city
+                        // remember o estado do ícone baseado em isMonitored
+                        // para que o Composable seja recomposto quando isMonitored mudar.
+                        val isMonitored by remember(currentCity?.isMonitored) {
+                            mutableStateOf(currentCity?.isMonitored == true)
+                        }
+
+                        val icon = if (isMonitored) {
+                            Icons.Filled.Notifications
+                        } else {
+                            Icons.Outlined.Notifications
+                        }
+
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = "Monitorada?",
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clickable(enabled = currentCity != null) {
+                                    currentCity?.let {
+                                        viewModel.update(
+                                            it.copy(
+                                                isMonitored = !it.isMonitored
+                                            )
+                                        )
+                                    }
+                                }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.size(4.dp)) // Reduzido o Spacer
+                    Text(
+                        text = viewModel.city?.weather?.desc ?: "...",
+                        fontSize = 22.sp
+                    )
+                    Spacer(modifier = Modifier.size(4.dp)) // Reduzido o Spacer
+                    Text(
+                        text = "Temp: " + (viewModel.city?.weather?.temp?.toString() ?: "...") + "℃",
+                        fontSize = 22.sp
+                    )
                 }
             }
-            LaunchedEffect(viewModel.city!!.name) {
+
+            LaunchedEffect(viewModel.city!!.name, viewModel.city!!.isMonitored) { // Adicionado isMonitored como chave
+                // Recarrega o forecast se a cidade mudar ou o status de monitoramento mudar
+                // (embora o status de monitoramento não afete diretamente o forecast aqui,
+                // é uma boa prática incluir todas as dependências relevantes no LaunchedEffect)
                 if (viewModel.city!!.forecast == null ||
                     viewModel.city!!.forecast!!.isEmpty()
                 ) {
                     viewModel.loadForecast(viewModel.city!!.name)
                 }
             }
+
             if (viewModel.city?.forecast != null) {
-                LazyColumn {
+                LazyColumn(modifier = Modifier.padding(top = 8.dp)) { // Adicionado padding
                     items(viewModel.city!!.forecast!!) { forecast ->
-                        ForecastItem(forecast, onClick = { })
+                        ForecastItem(forecast, onClick = { /* TODO: Implementar clique no item do forecast, se necessário */ })
                     }
                 }
             }
@@ -90,30 +155,32 @@ fun HomePage(viewModel: MainViewModel) {
 }
 
 @Composable
-fun ForecastItem(forecast: Forecast,
-                 onClick: (Forecast) -> Unit,
-                 modifier: Modifier = Modifier
+fun ForecastItem(
+    forecast: Forecast,
+    onClick: (Forecast) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val format = DecimalFormat("#.0")
     val tempMin = format.format(forecast.tempMin)
     val tempMax = format.format(forecast.tempMax)
     Row(
-        modifier = modifier.fillMaxWidth().padding(12.dp)
-            .clickable( onClick = { onClick(forecast) }),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp) // Ajustado padding
+            .clickable(onClick = { onClick(forecast) }),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Substitui o Icon
         AsyncImage(
             model = forecast.imgUrl,
             modifier = Modifier.size(40.dp),
             error = painterResource(id = R.drawable.loading),
-            contentDescription = "Imagem"
+            contentDescription = "Imagem da previsão"
         )
 
         Spacer(modifier = Modifier.size(16.dp))
         Column {
             Text(modifier = Modifier, text = forecast.weather, fontSize = 24.sp)
-            Row {
+            Row(verticalAlignment = Alignment.CenterVertically) { // Alinhamento vertical para esta Row
                 Text(modifier = Modifier, text = forecast.date, fontSize = 20.sp)
                 Spacer(modifier = Modifier.size(12.dp))
                 Text(modifier = Modifier, text = "Min: $tempMin℃", fontSize = 16.sp)

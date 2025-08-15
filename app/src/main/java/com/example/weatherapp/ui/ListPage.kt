@@ -15,15 +15,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,13 +38,14 @@ import com.example.weatherapp.ui.nav.BottomNavItem.Route
 @Composable
 fun ListPage(modifier: Modifier = Modifier, viewModel: MainViewModel) {
     val cityList = viewModel.cities
-    val activity = LocalContext.current as? Activity
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .padding(8.dp)
     ) {
+
         items(cityList, key = { it.name }) { city ->
+
             LaunchedEffect(city.name) {
                 if (city.weather == null) {
                     viewModel.loadWeather(city.name)
@@ -71,28 +73,50 @@ fun CityItem(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(8.dp).clickable { onClick() },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp)
+            .clickable { onClick() },
         verticalAlignment = Alignment.CenterVertically
     ) {
         AsyncImage(
             model = city.weather?.imgUrl,
-            modifier = Modifier.size(75.dp),
+            modifier = Modifier.size(60.dp),
             error = painterResource(id = R.drawable.loading),
-            contentDescription = "Imagem"
+            contentDescription = "Imagem do tempo da cidade"
         )
 
-        Spacer(modifier = Modifier.size(12.dp))
+        Spacer(modifier = Modifier.size(10.dp))
 
-        Column(modifier = modifier.weight(1f)) {
-            Text(modifier = Modifier,
-                text = city.name,
-                fontSize = 24.sp)
-            Text(modifier = Modifier,
-                text = city.weather?.desc?:"carregando...",
-                fontSize = 16.sp)
+        Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = city.name,
+                    fontSize = 22.sp, // Levemente reduzido o tamanho da fonte
+                    modifier = Modifier.weight(1f, fill = false) // Para que o nome não expanda demais e empurre o ícone
+                )
+                Spacer(modifier = Modifier.size(8.dp)) // Espaço entre o nome e o ícone
+
+                val icon = if (city.isMonitored) {
+                    Icons.Filled.Notifications
+                } else {
+                    Icons.Outlined.Notifications
+                }
+                Icon(
+                    imageVector = icon,
+                    contentDescription = if (city.isMonitored) "Monitorada" else "Não monitorada",
+                    modifier = Modifier.size(24.dp) // Ícone menor para a lista
+                )
+            }
+            Spacer(modifier = Modifier.size(4.dp)) // Espaço entre a linha do nome/ícone e a descrição
+            Text(
+                text = city.weather?.desc ?: "carregando...",
+                fontSize = 14.sp // Levemente reduzido o tamanho da fonte
+            )
         }
+
         IconButton(onClick = onClose) {
-            Icon(Icons.Filled.Close, contentDescription = "Close")
+            Icon(Icons.Filled.Close, contentDescription = "Remover cidade")
         }
     }
 }
